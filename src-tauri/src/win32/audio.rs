@@ -513,6 +513,10 @@ fn apply(enumerator: &IMMDeviceEnumerator, bound: &mut Option<Bound>, command: C
         match command {
             Command::SetVolume(v) => {
                 b.endpoint.SetMasterVolumeLevelScalar(v as f32 / 100.0, &LUCENT_CONTEXT).map_err(|e| e.to_string())?;
+                // Raising the slider from mute should restore sound, just like scrolling up.
+                if v > 0 {
+                    b.endpoint.SetMute(false, &LUCENT_CONTEXT).map_err(|e| e.to_string())?;
+                }
             }
             Command::Step(delta) => {
                 let current = b.endpoint.GetMasterVolumeLevelScalar().map(scalar_to_percent).map_err(|e| e.to_string())?;
